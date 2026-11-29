@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MaskBack — Local &amp; Offline PII Scrubber</title>
+  <title>MaskBack — 100% Local &amp; Offline PII Scrubber for ChatGPT, Claude &amp; Gemini</title>
+  <meta name="description" content="Mask emails, phone numbers, currency amounts, IDs, and client names locally in your browser before pasting into AI tools, then restore exact original values afterward." />
+  <link rel="canonical" href="https://ringng.github.io/maskback/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MaskBack — 100% Local &amp; Offline PII Scrubber for LLMs" />
+  <meta property="og:description" content="Scrub sensitive data locally with deterministic reversible tokens ([EMAIL_1], [AMOUNT_1], [TERM_1]) before prompting AI, and restore exact values afterward." />
+  <meta property="og:url" content="https://ringng.github.io/maskback/" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -730,8 +736,36 @@
       font-weight: 700;
     }
 
+    .use-cases-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+    }
+
+    .use-cases-footer strong {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .use-cases-footer a {
+      color: var(--accent-text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .use-cases-footer a:hover {
+      text-decoration: underline;
+    }
+
     .footer-note {
-      margin-top: 20px;
+      margin-top: 12px;
       text-align: center;
       font-size: 0.78rem;
       color: var(--text-subtle);
@@ -958,6 +992,14 @@
         </a>
       </div>
     </section>
+
+    <nav class="use-cases-footer" aria-label="Use Cases">
+      <strong>Use Cases:</strong>
+      <a href="./">Free Web App</a>
+      <a href="anonymize-csv-for-chatgpt.html">Anonymize CSV for ChatGPT</a>
+      <a href="redact-client-contracts-for-ai.html">Redact Client Contracts for AI</a>
+      <a href="offline-pii-scrubber-for-llm.html">Offline PII Scrubber for LLMs</a>
+    </nav>
 
     <p class="footer-note">MaskBack runs 100% in your browser memory. Refreshing or clicking Clear Session permanently erases all vault mappings.</p>
   </div>

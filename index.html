@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaskBack — Local &amp; Offline PII Scrubber</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --accent-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --accent-text: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fcd34d;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --danger-text: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edition-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .trust-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    /* Intro bar */
+    .intro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .intro-copy h1 {
+      margin: 0 0 2px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .intro-copy p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .intro-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8125rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    /* Controls strip: Detectors + Custom Terms */
+    .controls-card {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detector-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin-right: 4px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .custom-terms-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-terms-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .limit-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .term-input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .text-input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: var(--accent);
+    }
+
+    .term-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .term-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .term-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1;
+      opacity: 0.75;
+    }
+
+    .term-chip button:hover {
+      opacity: 1;
+    }
+
+    /* Main 2-step workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .word-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .word-counter.warn {
+      color: var(--warn-text);
+    }
+
+    .word-counter.over {
+      color: var(--danger-text);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 168px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    textarea.output-area {
+      background: var(--surface-2);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      display: none;
+    }
+
+    .status-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Locked Pro file upload button in Free */
+    .pro-upload-lock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .pro-upload-lock:hover {
+      border-color: var(--accent);
+    }
+
+    .pro-upload-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .pro-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alert.visible {
+      display: flex;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* Live Mapping Vault */
+    .vault-card {
+      margin-bottom: 20px;
+    }
+
+    .vault-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .vault-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vault-title-group h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .token-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .orig-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+
+    .empty-vault {
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 0.86rem;
+    }
+
+    /* Pro CTA Card (Free version) */
+    .cta-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cta-copy h2 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cta-features {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .cta-features li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cta-check {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-name">
+          MaskBack
+          <span class="edition-pill">Free Web</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="trust-badge" title="All detection and restoration runs locally in browser memory">
+          <span class="trust-dot" aria-hidden="true"></span>
+          <span>100% Local &amp; Offline &bull; Zero data leaves your browser</span>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Intro + Sample Action -->
+    <section class="intro-bar">
+      <div class="intro-copy">
+        <h1>Mask sensitive data before prompting. Restore exact values afterward.</h1>
+        <p>Deterministic, reversible PII scrubbing for contracts, emails, financials, and client notes.</p>
+      </div>
+      <div class="intro-actions">
+        <button id="loadSampleBtn" class="btn btn-secondary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          Load Sample Contract
+        </button>
+      </div>
+    </section>
+
+    <!-- Detectors & Custom Terms -->
+    <section class="card controls-card" aria-label="Detection settings and custom terms">
+      <div class="detector-row">
+        <span class="row-label">Detect:</span>
+        <label class="toggle-chip"><input type="checkbox" data-cat="EMAIL" checked /> Emails</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="PHONE" checked /> Phones</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="AMOUNT" checked /> Currency Amounts</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="DATE" checked /> Dates</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="ID" checked /> IDs &amp; SSNs</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="IP" checked /> IP Addresses</label>
+        <label class="toggle-chip"><input type="checkbox" data-cat="TERM" checked /> Custom Terms</label>
+      </div>
+
+      <div class="custom-terms-row">
+        <div class="custom-terms-header">
+          <span class="row-label">Custom Sensitive Terms (Names, Companies, Codenames)</span>
+          <span id="termLimitBadge" class="limit-badge">0 / 3 custom terms (Free limit)</span>
+        </div>
+        <div class="term-input-group">
+          <input id="termInput" class="text-input" type="text" placeholder="Type a name, company, or codename and press Enter..." />
+          <button id="addTermBtn" class="btn btn-secondary btn-sm" type="button">Add Term</button>
+        </div>
+        <div id="termChips" class="term-chips" aria-live="polite"></div>
+        <div id="termLimitAlert" class="alert alert-warn" role="alert">
+          <span>Free version supports up to 3 custom terms. Upgrade to MaskBack Pro for unlimited terms &amp; saved presets.</span>
+          <a href="#pro-upgrade" class="btn btn-primary btn-sm">See Pro</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Step Workspace -->
+    <section class="workspace-grid">
+      <!-- Step 1: Mask -->
+      <div class="card step-card">
+        <div class="step-header">
+          <div class="step-title">
+            <span class="step-num">1</span>
+            <span>Mask Sensitive Data</span>
+          </div>
+          <span id="wordCounter" class="word-counter">0 / 500 words</span>
+        </div>
+
+        <div>
+          <div class="field-label-row">
+            <label class="field-label" for="rawInput">Original Text</label>
+            <button id="clearInputBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <textarea id="rawInput" placeholder="Paste your contract, email, support ticket, or notes here..."></textarea>
+        </div>
+
+        <div id="wordLimitAlert" class="alert alert-danger" role="alert">
+          <span id="wordLimitMsg">Free version is limited to 500 words per mask. Trim text or upgrade to Pro for unlimited length.</span>
+          <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Upgrade ($9)</a>
+        </div>
+
+        <!-- Locked CSV/TXT button in Free -->
+        <button id="proUploadLockBtn" class="pro-upload-lock" type="button">
+          <span class="pro-upload-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Upload .CSV / .TXT / .MD file for batch masking</span>
+          </span>
+          <span class="pro-badge">Pro</span>
+        </button>
+
+        <div id="uploadUpgradeAlert" class="alert alert-warn" role="status">
+          <span>Drag-and-drop CSV, TXT, and Markdown file masking is included in MaskBack Pro ($9 one-time).</span>
+          <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Get Pro</a>
+        </div>
+
+        <div class="action-row">
+          <div class="action-group">
+            <button id="maskBtn" class="btn btn-primary" type="button">Mask Sensitive Data</button>
+            <span id="maskStats" class="status-pill"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label-row">
+            <label class="field-label" for="maskedOutput">Masked Output (Safe to Paste into AI)</label>
+            <button id="copyMaskedBtn" class="btn btn-secondary btn-sm" type="button">Copy Masked Text</button>
+          </div>
+          <textarea id="maskedOutput" class="output-area" readonly placeholder="Masked text with [EMAIL_1], [AMOUNT_1], [TERM_1] tokens will appear here..."></textarea>
+        </div>
+      </div>
+
+      <!-- Step 2: Restore -->
+      <div class="card step-card">
+        <div class="step-header">
+          <div class="step-title">
+            <span class="step-num">2</span>
+            <span>Restore Original Data</span>
+          </div>
+          <button id="simulateReplyBtn" class="btn btn-ghost btn-sm" type="button" title="Insert masked output as a quick test reply">Simulate AI Reply</button>
+        </div>
+
+        <div>
+          <div class="field-label-row">
+            <label class="field-label" for="restoreInput">AI Reply Containing Tokens</label>
+            <button id="clearRestoreBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <textarea id="restoreInput" placeholder="Paste the AI response containing [EMAIL_1], [PHONE_1], [TERM_1] tokens here..."></textarea>
+        </div>
+
+        <div class="action-row">
+          <div class="action-group">
+            <button id="restoreBtn" class="btn btn-primary" type="button">Restore Original Data</button>
+            <span id="restoreStats" class="status-pill"></span>
+          </div>
+        </div>
+
+        <div id="restoreWarnAlert" class="alert alert-warn" role="status">
+          <span id="restoreWarnMsg"></span>
+        </div>
+
+        <div>
+          <div class="field-label-row">
+            <label class="field-label" for="restoredOutput">Restored Output (Exact Original Values)</label>
+            <button id="copyRestoredBtn" class="btn btn-secondary btn-sm" type="button">Copy Restored Text</button>
+          </div>
+          <textarea id="restoredOutput" class="output-area" readonly placeholder="Your final text with original values restored will appear here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Mapping Vault -->
+    <section class="card vault-card" aria-label="Live Mapping Vault">
+      <div class="vault-header">
+        <div class="vault-title-group">
+          <h2>Live Mapping Vault (In-Memory Only)</h2>
+          <span id="vaultCountBadge" class="count-badge">0 mappings</span>
+        </div>
+        <button id="clearSessionBtn" class="btn btn-secondary btn-sm" type="button">Clear Session</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 170px;">Token</th>
+              <th style="width: 130px;">Category</th>
+              <th>Original Value</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTableBody">
+            <tr>
+              <td colspan="3" class="empty-vault">No tokens created yet. Click <strong>Load Sample Contract</strong> and <strong>Mask Sensitive Data</strong> to see mappings here.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Non-intrusive Pro CTA -->
+    <section id="pro-upgrade" class="cta-card" aria-label="MaskBack Pro Upgrade">
+      <div class="cta-copy">
+        <h2>Get MaskBack Pro ($9 Early Bird &mdash; One-Time Payment, Own Offline File Forever)</h2>
+        <ul class="cta-features">
+          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Unlimited word count &amp; custom terms</li>
+          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Drag &amp; drop .CSV, .TXT, .MD file masking &amp; restoring</li>
+          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Saveable local client/company term presets</li>
+          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Single standalone HTML file you own forever</li>
+        </ul>
+      </div>
+      <div>
+        <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Get MaskBack Pro &mdash; $9
+        </a>
+      </div>
+    </section>
+
+    <p class="footer-note">MaskBack runs 100% in your browser memory. Refreshing or clicking Clear Session permanently erases all vault mappings.</p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const FREE_WORD_LIMIT = 500;
+      const FREE_TERM_LIMIT = 3;
+      const TOKEN_REGEX = /\[(?:EMAIL|PHONE|AMOUNT|DATE|ID|IP|TERM)_\d+\]/g;
+
+      const state = {
+        customTerms: [],
+        valueToToken: new Map(),
+        tokenToEntry: new Map(),
+        counters: {
+          EMAIL: 0,
+          PHONE: 0,
+          AMOUNT: 0,
+          DATE: 0,
+          ID: 0,
+          IP: 0,
+          TERM: 0
+        }
+      };
+
+      const el = {
+        html: document.documentElement,
+        themeToggle: document.getElementById("themeToggle"),
+        themeIcon: document.getElementById("themeIcon"),
+        themeLabel: document.getElementById("themeLabel"),
+        loadSampleBtn: document.getElementById("loadSampleBtn"),
+        termInput: document.getElementById("termInput"),
+        addTermBtn: document.getElementById("addTermBtn"),
+        termChips: document.getElementById("termChips"),
+        termLimitBadge: document.getElementById("termLimitBadge"),
+        termLimitAlert: document.getElementById("termLimitAlert"),
+        rawInput: document.getElementById("rawInput"),
+        clearInputBtn: document.getElementById("clearInputBtn"),
+        wordCounter: document.getElementById("wordCounter"),
+        wordLimitAlert: document.getElementById("wordLimitAlert"),
+        wordLimitMsg: document.getElementById("wordLimitMsg"),
+        proUploadLockBtn: document.getElementById("proUploadLockBtn"),
+        uploadUpgradeAlert: document.getElementById("uploadUpgradeAlert"),
+        maskBtn: document.getElementById("maskBtn"),
+        maskStats: document.getElementById("maskStats"),
+        maskedOutput: document.getElementById("maskedOutput"),
+        copyMaskedBtn: document.getElementById("copyMaskedBtn"),
+        simulateReplyBtn: document.getElementById("simulateReplyBtn"),
+        restoreInput: document.getElementById("restoreInput"),
+        clearRestoreBtn: document.getElementById("clearRestoreBtn"),
+        restoreBtn: document.getElementById("restoreBtn"),
+        restoreStats: document.getElementById("restoreStats"),
+        restoreWarnAlert: document.getElementById("restoreWarnAlert"),
+        restoreWarnMsg: document.getElementById("restoreWarnMsg"),
+        restoredOutput: document.getElementById("restoredOutput"),
+        copyRestoredBtn: document.getElementById("copyRestoredBtn"),
+        vaultCountBadge: document.getElementById("vaultCountBadge"),
+        vaultTableBody: document.getElementById("vaultTableBody"),
+        clearSessionBtn: document.getElementById("clearSessionBtn")
+      };
+
+      /* ---------- Theme Toggle ---------- */
+      function setTheme(theme) {
+        el.html.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem("maskback_theme", theme);
+        } catch (_) {}
+        if (theme === "dark") {
+          el.themeLabel.textContent = "Light";
+          el.themeIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+        } else {
+          el.themeLabel.textContent = "Dark";
+          el.themeIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+        }
+      }
+
+      (function initTheme() {
+        let saved = "light";
+        try {
+          const stored = localStorage.getItem("maskback_theme");
+          if (stored === "dark" || stored === "light") saved = stored;
+        } catch (_) {}
+        setTheme(saved);
+      })();
+
+      el.themeToggle.addEventListener("click", function () {
+        const current = el.html.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        setTheme(current === "dark" ? "light" : "dark");
+      });
+
+      /* ---------- Utilities ---------- */
+      function countWords(text) {
+        const trimmed = text.trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function copyToClipboard(text, btn, defaultLabel) {
+        if (!text) return;
+        const markCopied = function () {
+          btn.textContent = "Copied!";
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+          }, 1800);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onDone();
+        } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function getEnabledCategories() {
+        const set = new Set();
+        document.querySelectorAll("input[data-cat]").forEach(function (cb) {
+          if (cb.checked) set.add(cb.getAttribute("data-cat"));
+        });
+        return set;
+      }
+
+      /* ---------- Word Counter ---------- */
+      function updateWordCounter() {
+        const words = countWords(el.rawInput.value);
+        el.wordCounter.textContent = words + " / " + FREE_WORD_LIMIT + " words";
+        el.wordCounter.classList.remove("warn", "over");
+        if (words > FREE_WORD_LIMIT) {
+          el.wordCounter.classList.add("over");
+          el.wordLimitMsg.textContent = "Free version is limited to " + FREE_WORD_LIMIT + " words per mask (currently " + words + " words). Trim your text or upgrade to Pro for unlimited length.";
+          el.wordLimitAlert.classList.add("visible");
+        } else {
+          if (words >= 430) el.wordCounter.classList.add("warn");
+          el.wordLimitAlert.classList.remove("visible");
+        }
+        return words;
+      }
+
+      el.rawInput.addEventListener("input", updateWordCounter);
+
+      /* ---------- Custom Terms ---------- */
+      function renderTerms() {
+        el.termChips.innerHTML = "";
+        state.customTerms.forEach(function (term, idx) {
+          const chip = document.createElement("span");
+          chip.className = "term-chip";
+          chip.innerHTML = '<span>' + escapeHtml(term) + '</span><button type="button" aria-label="Remove term">&times;</button>';
+          chip.querySelector("button").addEventListener("click", function () {
+            state.customTerms.splice(idx, 1);
+            el.termLimitAlert.classList.remove("visible");
+            renderTerms();
+          });
+          el.termChips.appendChild(chip);
+        });
+        el.termLimitBadge.textContent = state.customTerms.length + " / " + FREE_TERM_LIMIT + " custom terms (Free limit)";
+      }
+
+      function addTermsFromInput() {
+        const raw = el.termInput.value;
+        if (!raw.trim()) return;
+        const parts = raw.split(/[\n;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        let hitLimit = false;
+        for (let i = 0; i < parts.length; i++) {
+          const candidate = parts[i];
+          const exists = state.customTerms.some(function (t) {
+            return t.toLowerCase() === candidate.toLowerCase();
+          });
+          if (exists) continue;
+          if (state.customTerms.length >= FREE_TERM_LIMIT) {
+            hitLimit = true;
+            break;
+          }
+          state.customTerms.push(candidate);
+        }
+        el.termInput.value = "";
+        renderTerms();
+        if (hitLimit) {
+          el.termLimitAlert.classList.add("visible");
+        } else {
+          el.termLimitAlert.classList.remove("visible");
+        }
+      }
+
+      el.addTermBtn.addEventListener("click", addTermsFromInput);
+      el.termInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTermsFromInput();
+        }
+      });
+
+      /* ---------- PII Detection Engine ---------- */
+      function digitCount(str) {
+        const m = str.match(/\d/g);
+        return m ? m.length : 0;
+      }
+
+      function isValidDateParts(a, b, c, isIso) {
+        const month = isIso ? b : a;
+        const day = isIso ? c : b;
+        if (isIso) {
+          return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+        }
+        // Allow MM/DD/YY(YY) or DD/MM/YY(YY)
+        return (a >= 1 && a <= 31 && b >= 1 && b <= 31 && (a <= 12 || b <= 12));
+      }
+
+      function collectRegexMatches(text, regex, type, priority, groupIndex, validator) {
+        const results = [];
+        regex.lastIndex = 0;
+        let m;
+        while ((m = regex.exec(text)) !== null) {
+          const val = groupIndex ? m[groupIndex] : m[0];
+          if (!val) continue;
+          const start = groupIndex ? m.index + m[0].lastIndexOf(val) : m.index;
+          const end = start + val.length;
+          if (validator && !validator(val, m)) continue;
+          results.push({ start: start, end: end, type: type, value: val, priority: priority });
+          if (m.index === regex.lastIndex) regex.lastIndex++;
+        }
+        return results;
+      }
+
+      function detectMatchesInSegment(segment, offset, enabled) {
+        const candidates = [];
+
+        if (enabled.has("EMAIL")) {
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+            "EMAIL",
+            90,
+            0
+          ));
+        }
+
+        if (enabled.has("IP")) {
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g,
+            "IP",
+            85,
+            0
+          ));
+        }
+
+        if (enabled.has("ID")) {
+          // US SSN
+          candidates.push.apply(candidates, collectRegexMatches(segment, /\b\d{3}-\d{2}-\d{4}\b/g, "ID", 82, 0));
+          // US EIN
+          candidates.push.apply(candidates, collectRegexMatches(segment, /\b\d{2}-\d{7}\b/g, "ID", 80, 0));
+          // HKID
+          candidates.push.apply(candidates, collectRegexMatches(segment, /\b[A-Z]{1,2}\d{6}\([0-9A]\)/g, "ID", 82, 0));
+          // 16-digit Card
+          candidates.push.apply(candidates, collectRegexMatches(segment, /\b(?:\d{4}[-\s]){3}\d{4}\b/g, "ID", 82, 0));
+          // Prefixed IDs (EMP-40921, ACCT-884920, INV-2026-0041)
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:ID|SSN|EIN|TIN|ACCT|ACC|EMP|REF|CASE|INV|DOC|TAX|REG|PASSPORT|LIC)[-#][A-Z0-9]*\d{3,}[A-Z0-9-]*\b/g,
+            "ID",
+            80,
+            0
+          ));
+          // Labeled IDs (Passport: AB123456, ID #99412)
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:ID|SSN|EIN|TIN|Account|Acct|Passport|Tax\s*ID|License)\s*(?:#|:|No\.?)\s*([A-Z0-9][A-Z0-9-]{3,})/gi,
+            "ID",
+            81,
+            1
+          ));
+        }
+
+        if (enabled.has("PHONE")) {
+          // Labeled Phone
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:Tel|Phone|Ph|Mobile|Mob|Cell|Fax|WhatsApp|Call)\s*(?::|#)?\s*(\+?\d[\d\s().-]{6,17}\d)/gi,
+            "PHONE",
+            78,
+            1,
+            function (val) { const d = digitCount(val); return d >= 7 && d <= 15; }
+          ));
+          // International +...
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /(?<!\w)\+\d{1,3}[\s.-]?(?:\(?\d{1,4}\)?[\s.-]?){1,4}\d{3,4}(?!\w)/g,
+            "PHONE",
+            76,
+            0,
+            function (val) { const d = digitCount(val); return d >= 8 && d <= 15; }
+          ));
+          // US/CA
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /(?<!\w)(?:1[\s.-]?)?(?:\(\d{3}\)\s*\d{3}[\s.-]\d{4}|\b\d{3}[\s.-]\d{3}[\s.-]\d{4}\b)/g,
+            "PHONE",
+            75,
+            0,
+            function (val) { const d = digitCount(val); return d >= 10 && d <= 11; }
+          ));
+          // UK local
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:\(0\d{2,4}\)|0\d{2,4})[\s.-]\d{3,4}[\s.-]?\d{3,4}\b/g,
+            "PHONE",
+            75,
+            0,
+            function (val) { const d = digitCount(val); return d >= 10 && d <= 11; }
+          ));
+          // HK (852) or mobile [5689]xxx xxxx
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /(?:\(852\)[\s.-]?\d{4}[\s.-]?\d{4}|\b[5689]\d{3}[\s-]\d{4}\b)/g,
+            "PHONE",
+            74,
+            0,
+            function (val) { const d = digitCount(val); return d >= 8 && d <= 11; }
+          ));
+        }
+
+        if (enabled.has("AMOUNT")) {
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /(?:HK\$|US\$|CA\$|AU\$|SG\$|NZ\$|NT\$|RMB|CNY|USD|EUR|GBP|JPY|HKD|CAD|AUD|SGD|CHF|[$€£¥₹₩])\s*\d+(?:,\d{3})*(?:\.\d{1,2})?(?:\s*(?:million|billion|thousand|[KMBkmb])\b)?(?:\s*(?:USD|EUR|GBP|JPY|HKD|CAD|AUD|SGD|RMB|CNY|CHF)\b)?/g,
+            "AMOUNT",
+            70,
+            0
+          ));
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b\d+(?:,\d{3})*(?:\.\d{1,2})?(?:\s*(?:million|billion|thousand|[KMB]))?\s*(?:USD|EUR|GBP|JPY|HKD|CAD|AUD|SGD|RMB|CNY|CHF)\b/g,
+            "AMOUNT",
+            70,
+            0
+          ));
+        }
+
+        if (enabled.has("DATE")) {
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g,
+            "DATE",
+            65,
+            0,
+            function (_, m) { return isValidDateParts(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10), true); }
+          ));
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b/g,
+            "DATE",
+            64,
+            0,
+            function (_, m) { return isValidDateParts(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10), false); }
+          ));
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b/gi,
+            "DATE",
+            65,
+            0
+          ));
+          candidates.push.apply(candidates, collectRegexMatches(
+            segment,
+            /\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:,?\s+\d{4})?\b/gi,
+            "DATE",
+            65,
+            0
+          ));
+        }
+
+        if (enabled.has("TERM") && state.customTerms.length > 0) {
+          const sortedTerms = state.customTerms.slice().sort(function (a, b) { return b.length - a.length; });
+          sortedTerms.forEach(function (term) {
+            const escaped = escapeRegExp(term);
+            const leftBoundary = /^\w/.test(term) ? "(?<!\\w)" : "";
+            const rightBoundary = /\w$/.test(term) ? "(?!\\w)" : "";
+            const rx = new RegExp(leftBoundary + escaped + rightBoundary, "gi");
+            candidates.push.apply(candidates, collectRegexMatches(segment, rx, "TERM", 95, 0));
+          });
+        }
+
+        // Longest span wins; on tie, higher priority wins
+        candidates.sort(function (a, b) {
+          const lenDiff = (b.end - b.start) - (a.end - a.start);
+          if (lenDiff !== 0) return lenDiff;
+          if (b.priority !== a.priority) return b.priority - a.priority;
+          return a.start - b.start;
+        });
+
+        const accepted = [];
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i];
+          let overlaps = false;
+          for (let j = 0; j < accepted.length; j++) {
+            const a = accepted[j];
+            if (c.start < a.end && c.end > a.start) {
+              overlaps = true;
+              break;
+            }
+          }
+          if (!overlaps) {
+            accepted.push({
+              start: c.start + offset,
+              end: c.end + offset,
+              type: c.type,
+              value: c.value
+            });
+          }
+        }
+        return accepted;
+      }
+
+      function getOrAssignToken(type, exactValue) {
+        if (state.valueToToken.has(exactValue)) {
+          return state.valueToToken.get(exactValue);
+        }
+        state.counters[type] = (state.counters[type] || 0) + 1;
+        const token = "[" + type + "_" + state.counters[type] + "]";
+        state.valueToToken.set(exactValue, token);
+        state.tokenToEntry.set(token, { token: token, type: type, value: exactValue });
+        return token;
+      }
+
+      function maskText(text) {
+        const enabled = getEnabledCategories();
+        if (!text) return { masked: "", count: 0 };
+
+        // Split around existing MaskBack tokens so they are never double-masked
+        const allAccepted = [];
+        let cursor = 0;
+        TOKEN_REGEX.lastIndex = 0;
+        let tm;
+        while ((tm = TOKEN_REGEX.exec(text)) !== null) {
+          if (tm.index > cursor) {
+            const seg = text.slice(cursor, tm.index);
+            allAccepted.push.apply(allAccepted, detectMatchesInSegment(seg, cursor, enabled));
+          }
+          cursor = tm.index + tm[0].length;
+        }
+        if (cursor < text.length) {
+          allAccepted.push.apply(allAccepted, detectMatchesInSegment(text.slice(cursor), cursor, enabled));
+        }
+
+        allAccepted.sort(function (a, b) { return a.start - b.start; });
+
+        let out = "";
+        let pos = 0;
+        for (let i = 0; i < allAccepted.length; i++) {
+          const m = allAccepted[i];
+          out += text.slice(pos, m.start);
+          out += getOrAssignToken(m.type, m.value);
+          pos = m.end;
+        }
+        out += text.slice(pos);
+
+        return { masked: out, count: allAccepted.length };
+      }
+
+      function restoreText(text) {
+        if (!text) return { restored: "", count: 0, unknownTokens: [] };
+        let count = 0;
+        const unknownSet = new Set();
+        const restored = text.replace(TOKEN_REGEX, function (token) {
+          if (state.tokenToEntry.has(token)) {
+            count++;
+            return state.tokenToEntry.get(token).value;
+          }
+          unknownSet.add(token);
+          return token;
+        });
+        return { restored: restored, count: count, unknownTokens: Array.from(unknownSet) };
+      }
+
+      /* ---------- Render Vault ---------- */
+      function renderVault() {
+        const entries = Array.from(state.tokenToEntry.values());
+        el.vaultCountBadge.textContent = entries.length + (entries.length === 1 ? " mapping" : " mappings");
+        if (entries.length === 0) {
+          el.vaultTableBody.innerHTML = '<tr><td colspan="3" class="empty-vault">No tokens created yet. Click <strong>Load Sample Contract</strong> and <strong>Mask Sensitive Data</strong> to see mappings here.</td></tr>';
+          return;
+        }
+        el.vaultTableBody.innerHTML = entries.map(function (entry) {
+          return (
+            "<tr>" +
+            '<td><span class="token-pill">' + escapeHtml(entry.token) + "</span></td>" +
+            "<td>" + escapeHtml(entry.type) + "</td>" +
+            '<td class="orig-val">' + escapeHtml(entry.value) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      /* ---------- UI Actions ---------- */
+      el.maskBtn.addEventListener("click", function () {
+        const text = el.rawInput.value;
+        const words = updateWordCounter();
+        if (!text.trim()) {
+          el.maskedOutput.value = "";
+          el.maskStats.classList.remove("visible");
+          return;
+        }
+        if (words > FREE_WORD_LIMIT) {
+          el.wordLimitAlert.classList.add("visible");
+          return;
+        }
+        const res = maskText(text);
+        el.maskedOutput.value = res.masked;
+        el.maskStats.textContent = res.count + (res.count === 1 ? " item masked" : " items masked");
+        el.maskStats.classList.add("visible");
+        renderVault();
+      });
+
+      el.restoreBtn.addEventListener("click", function () {
+        const text = el.restoreInput.value;
+        if (!text.trim()) {
+          el.restoredOutput.value = "";
+          el.restoreStats.classList.remove("visible");
+          el.restoreWarnAlert.classList.remove("visible");
+          return;
+        }
+        const res = restoreText(text);
+        el.restoredOutput.value = res.restored;
+        el.restoreStats.textContent = res.count + (res.count === 1 ? " token restored" : " tokens restored");
+        el.restoreStats.classList.add("visible");
+        if (res.unknownTokens.length > 0) {
+          el.restoreWarnMsg.textContent = "Note: " + res.unknownTokens.length + " token(s) were not found in the current session vault (" + res.unknownTokens.slice(0, 4).join(", ") + ").";
+          el.restoreWarnAlert.classList.add("visible");
+        } else {
+          el.restoreWarnAlert.classList.remove("visible");
+        }
+      });
+
+      el.copyMaskedBtn.addEventListener("click", function () {
+        copyToClipboard(el.maskedOutput.value, el.copyMaskedBtn, "Copy Masked Text");
+      });
+
+      el.copyRestoredBtn.addEventListener("click", function () {
+        copyToClipboard(el.restoredOutput.value, el.copyRestoredBtn, "Copy Restored Text");
+      });
+
+      el.clearInputBtn.addEventListener("click", function () {
+        el.rawInput.value = "";
+        el.maskedOutput.value = "";
+        el.maskStats.classList.remove("visible");
+        updateWordCounter();
+      });
+
+      el.clearRestoreBtn.addEventListener("click", function () {
+        el.restoreInput.value = "";
+        el.restoredOutput.value = "";
+        el.restoreStats.classList.remove("visible");
+        el.restoreWarnAlert.classList.remove("visible");
+      });
+
+      el.clearSessionBtn.addEventListener("click", function () {
+        state.valueToToken.clear();
+        state.tokenToEntry.clear();
+        Object.keys(state.counters).forEach(function (k) { state.counters[k] = 0; });
+        el.maskedOutput.value = "";
+        el.restoredOutput.value = "";
+        el.maskStats.classList.remove("visible");
+        el.restoreStats.classList.remove("visible");
+        el.restoreWarnAlert.classList.remove("visible");
+        renderVault();
+      });
+
+      el.proUploadLockBtn.addEventListener("click", function () {
+        el.uploadUpgradeAlert.classList.toggle("visible");
+      });
+
+      el.simulateReplyBtn.addEventListener("click", function () {
+        let masked = el.maskedOutput.value;
+        if (!masked.trim() && el.rawInput.value.trim()) {
+          if (updateWordCounter() <= FREE_WORD_LIMIT) {
+            const res = maskText(el.rawInput.value);
+            masked = res.masked;
+            el.maskedOutput.value = masked;
+            el.maskStats.textContent = res.count + (res.count === 1 ? " item masked" : " items masked");
+            el.maskStats.classList.add("visible");
+            renderVault();
+          }
+        }
+        if (!masked.trim()) {
+          el.restoreInput.value = "Please load the sample contract and click Mask Sensitive Data first.";
+          return;
+        }
+        el.restoreInput.value = "Summary of Reviewed Document:\n\n" + masked + "\n\nKey Action: Please confirm all terms and send confirmation to the listed contacts.";
+      });
+
+      el.loadSampleBtn.addEventListener("click", function () {
+        const sample = [
+          "MASTER SERVICES AGREEMENT — CONFIDENTIAL",
+          "Effective Date: November 29, 2026 (Renewal: 2027-01-15)",
+          "",
+          "This agreement is entered into between Horizon Ventures Ltd. and Apex Global Solutions for Project Obsidian.",
+          "",
+          "Primary Contacts:",
+          "- Client Lead: Sarah Chen (sarah.chen@horizonventures.io), Tel: +1 (415) 890-4412",
+          "- APAC Office: +852 9123 4567 | UK Legal Desk: +44 20 7946 0958 (legal@apexglobal.com)",
+          "",
+          "Compensation & Identifiers:",
+          "- Retainer Fee: $145,000 USD (Milestone 1: HK$28,500 | EU Audit: €12,000)",
+          "- Tax Reference: SSN: 123-45-6789 | Employee Ref: EMP-40921",
+          "- Authorized SFTP Gateway IP: 192.168.10.42"
+        ].join("\n");
+
+        el.rawInput.value = sample;
+        if (state.customTerms.length === 0) {
+          state.customTerms = ["Horizon Ventures", "Apex Global", "Project Obsidian"];
+          renderTerms();
+        }
+        el.termLimitAlert.classList.remove("visible");
+        updateWordCounter();
+      });
+
+      renderTerms();
+      renderVault();
+      updateWordCounter();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Strictly exclude paid Pro assets, internal planning, and test/temp files
+dist/
+PLAN.md
+verify_browser.mjs
+sample-clients.csv
+*.zip
+*.log
+.DS_Store
+tmp/

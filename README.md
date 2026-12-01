@@ -1,58 +1,31 @@
-# MaskBack — 100% Local & Offline PII Scrubber for LLMs
+# MaskBack — Open-Source Offline PII Redaction Engine
 
-**[Live Free Demo → https://ringng.github.io/maskback/](https://ringng.github.io/maskback/)**
+**Open engine, commercial packaging.**
+MaskBack is a 100% local, zero-dependency, deterministic reversible PII redaction engine designed for safe AI workflows with ChatGPT, Claude, and Gemini.
 
-Stop pasting raw client names, emails, phone numbers, tax IDs, and deal amounts into ChatGPT, Claude, or Gemini. **MaskBack** scrubs sensitive data locally in your browser using deterministic, reversible tokens—and restores the exact original values when the AI finishes writing.
+- **Live Free Web Demo:** https://ringng.github.io/maskback/
+- **Core Redaction Engine:** `src/maskback-engine.mjs` (MIT Licensed — fully auditable)
+- **Synthetic Test Suite:** `tests/synthetic.test.mjs` (zero real PII)
 
----
+## Security & Privacy Architecture
 
-## How It Works (3-Step Reversible Workflow)
+1. **Zero Outbound Requests:** Pure local regex detection and replacement. Zero telemetry, zero analytics, zero third-party scripts. Open browser DevTools -> Network tab or turn off Wi-Fi to verify.
+2. **Deterministic Reversible Tokens:** Replaces Emails, Phones, Currency Amounts, Dates, IDs/SSNs/HKIDs, IP Addresses, and Custom Terms with consistent tokens (`[EMAIL_1]`, `[AMOUNT_1]`, `[TERM_1]`) for exact 1:1 restoration after AI processing.
+3. **Session-Scoped In-Memory Mapping:** Mapping tables live strictly in RAM during an active session and can be purged immediately via `clearSession()`.
 
-1. **Mask** — Paste your contract, email, or notes into MaskBack. Sensitive values are detected locally and replaced with consistent tokens (`[EMAIL_1]`, `[PHONE_1]`, `[AMOUNT_1]`, `[DATE_1]`, `[ID_1]`, `[IP_1]`, `[TERM_1]`).
-2. **Prompt AI** — Copy the masked text into ChatGPT, Claude, Gemini, or any LLM. The AI keeps full context without ever seeing real PII or confidential terms.
-3. **Restore** — Paste the AI's reply back into MaskBack. Every token is swapped back to its exact original value from the in-memory Mapping Vault.
+## Verify Locally (Node.js 18+, Zero Dependencies)
 
----
+    node tests/synthetic.test.mjs
 
-## Why MaskBack?
+## Commercial Packaging (Pro / Professional Kit / Team License)
 
-- **Single Standalone HTML File:** Zero build steps, zero backend servers, zero dependencies.
-- **Zero External CDNs & Zero Network Calls:** No telemetry, no analytics, no third-party scripts—everything runs strictly inside browser memory.
-- **Works in Airplane Mode:** Save and open locally offline; inspect the entire source in one file.
-- **Deterministic Token Replacement:** Repeated entities map to the same token within a session (e.g., `sarah@acme.com` → `[EMAIL_1]` everywhere) so AI outputs remain coherent and 100% reversible.
-- **In-Memory Mapping Vault:** View every `Token ↔ Original Value` pair live and wipe all mappings anytime with **Clear Session**.
+While the core redaction engine and web demo in this repository are open-source under the MIT License, commercial packaging is available for professionals and small teams who want:
 
-### Supported Detectors
-- **Emails** → `[EMAIL_1]`, `[EMAIL_2]`, ...
-- **Phone Numbers** (US, UK, HK, and international formats) → `[PHONE_1]`, ...
-- **Currency Amounts** (`$`, `€`, `£`, `¥`, `HK$`, `USD`, `EUR`, etc.) → `[AMOUNT_1]`, ...
-- **Dates** (ISO, numeric, and written English formats) → `[DATE_1]`, ...
-- **IDs & SSNs** (SSNs, EINs, HKIDs, card numbers, prefixed/labeled IDs) → `[ID_1]`, ...
-- **IP Addresses** (IPv4) → `[IP_1]`, ...
-- **Custom Sensitive Terms** (client names, companies, project codenames) → `[TERM_1]`, ...
+- **MaskBack Pro:** Standalone air-gapped single-file offline HTML app with native `.CSV` (RFC-4180 cell-safe), `.TXT`, and `.MD` batch masking & restoration, and no hard limit on custom terms.
+- **MaskBack Professional Kit:** MaskBack Pro + editable Safe-AI Usage Policy Template, Redaction SOP, and Zero-Upload Excel/Word/PDF Export Guide.
+- **MaskBack Team License:** Internal deployment for up to 5 devices (honour-based licence, no DRM, no activation server, no device telemetry).
 
----
+## License
 
-## Free Web vs. MaskBack Pro Offline
-
-| Feature | Free Web Version | MaskBack Pro Offline |
-| :--- | :--- | :--- |
-| **Price** | Free | **$9 one-time** (early bird, own offline file forever) |
-| **100% Local & Offline Engine** | Included | Included |
-| **Word Limit per Mask** | Up to 500 words | **Unlimited** |
-| **Custom Sensitive Terms** | Up to 3 terms | **Unlimited** |
-| **Input / Output** | Copy & paste | Copy, paste, **drag & drop `.csv`, `.txt`, `.md`** + 1-click file download |
-| **CSV Handling** | — | **RFC-4180 cell-safe** masking, optional header preservation & proper re-quoting on restore |
-| **Saved Client Term Presets** | — | **Saveable `localStorage` presets** (Load / Append / Delete) |
-| **Access** | [Open Live Demo](https://ringng.github.io/maskback/) | [**Get MaskBack Pro ($9)**](https://payhip.com/b/NtmL0) |
-
----
-
-## Local Usage (Free Version)
-
-Clone the repo and open `index.html` directly in any modern browser—no server required:
-
-```bash
-git clone https://github.com/ringng/maskback.git
-open maskback/index.html
-```
+- Core engine (`src/maskback-engine.mjs`), synthetic tests (`tests/synthetic.test.mjs`), and free web demo: **MIT License** (see `LICENSE`).
+- Commercial Pro offline packages, policy templates, and SOP kits: Commercial License (not included in this repository).

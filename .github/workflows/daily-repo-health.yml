@@ -1,0 +1,59 @@
+name: Daily Repo Health Check
+
+on:
+  schedule:
+    # Runs daily at 01:00 UTC (09:00 HKT)
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run synthetic core engine tests
+        run: node tests/synthetic.test.mjs
+
+      - name: Check open issues and pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          API_BASE="https://api.github.com/repos/${REPO}"
+          OPEN_ISSUES=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API_BASE}/issues?state=open&per_page=100" | node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(0, "utf8"));
+            const issuesOnly = data.filter((item) => !item.pull_request);
+            console.log(issuesOnly.length);
+          ')
+          OPEN_PRS=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API_BASE}/pulls?state=open&per_page=100" | node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(0, "utf8"));
+            console.log(data.length);
+          ')
+          echo "OPEN_ISSUES=${OPEN_ISSUES}" >> "$GITHUB_ENV"
+          echo "OPEN_PRS=${OPEN_PRS}" >> "$GITHUB_ENV"
+
+          {
+            echo "### MaskBack Daily Repo Health Summary"
+            echo "- Date (UTC): $(date -u '+%Y-%m-%d %H:%M')"
+            echo "- Synthetic engine tests: **PASSED**"
+            echo "- Open Issues: **${OPEN_ISSUES}**"
+            echo "- Open Pull Requests: **${OPEN_PRS}**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${OPEN_ISSUES}" -gt 0 ] || [ "${OPEN_PRS}" -gt 0 ]; then
+            echo "::warning::Open items detected — Issues: ${OPEN_ISSUES}, PRs: ${OPEN_PRS}"
+          fi

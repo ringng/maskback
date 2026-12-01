@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://ringng.github.io/maskback/sitemap.xml

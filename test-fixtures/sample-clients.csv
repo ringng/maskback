@@ -1,0 +1,3 @@
+Client_Name,Project_Code,Contact_Email,Phone,Retainer_Fee,Start_Date,Tax_ID,Server_IP
+"Acme Synthetic Ltd","Project Helios","alex.chen@example-corp.test","+852 9123 4567","$145,000 USD","2026-12-01","123-45-6789","192.0.2.42"
+"Northstar Demo Advisory","Project Borealis","jordan.lee@example-corp.test","+1 (555) 234-5678","HK$28,500","2026-12-15","A123456(7)","198.51.100.14"

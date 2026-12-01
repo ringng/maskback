@@ -2,7 +2,7 @@
 dist/
 PLAN.md
 verify_browser.mjs
-sample-clients.csv
+/sample-clients.csv
 *.zip
 *.log
 .DS_Store

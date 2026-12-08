@@ -763,6 +763,13 @@
       color: var(--accent-text);
     }
 
+    .tier-note {
+      margin: 0 0 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
     .cta-features {
       margin: 0;
       padding: 0;
@@ -829,6 +836,21 @@
       font-size: 0.79rem;
       line-height: 1.5;
       overflow-x: auto;
+    }
+
+    .mcp-footnotes {
+      grid-column: 1 / -1;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mcp-footnotes p {
+      margin: 0;
     }
 
     .use-cases-footer {
@@ -1083,6 +1105,7 @@
               <span class="tier-name">MaskBack Pro</span>
               <span class="tier-price">$9</span>
             </div>
+            <p class="tier-note">Early Bird pricing: $9 (regular $19) &mdash; limited time</p>
             <ul class="cta-features">
               <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Unlimited word count &amp; custom terms</span></li>
               <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Drag &amp; drop .CSV, .TXT, .MD batch masking &amp; restoring</span></li>
@@ -1149,6 +1172,10 @@
     }
   }
 }</code></pre>
+      <div class="mcp-footnotes">
+        <p><strong>Trust Boundary &amp; Configuration:</strong> Static auditing covers the published release source only (zero outbound requests, zero dependencies, zero install scripts); the local stdio server executes under your local user permissions (not an OS-level sandbox), and <code>smithery.yaml</code> solely declares local startup arguments with no remote hosted service.</p>
+        <p><strong>Offline Batch + Live MCP Workflow:</strong> Use MaskBack Pro&rsquo;s standalone offline HTML app for bulk <code>.CSV</code>, <code>.TXT</code>, and <code>.MD</code> file processing alongside the local MCP server in Claude Desktop or Cursor for real-time item-by-item redaction &mdash; both share the same deterministic token rules.</p>
+      </div>
     </section>
 
     <nav class="use-cases-footer" aria-label="Use Cases">

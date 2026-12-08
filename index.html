@@ -694,18 +694,17 @@
       font-size: 0.86rem;
     }
 
-    /* Pro CTA Card (Free version) */
+    /* Pro & Editions Grid + MCP Server Card */
     .cta-card {
       background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
       border: 1px solid var(--accent-border);
       border-radius: var(--radius);
       padding: 20px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 16px;
       box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
     }
 
     .cta-copy h2 {
@@ -715,26 +714,121 @@
       color: var(--text);
     }
 
+    .cta-copy p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tier-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tier-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tier-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
     .cta-features {
       margin: 0;
       padding: 0;
       list-style: none;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px 20px;
-      font-size: 0.84rem;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     .cta-features li {
-      display: inline-flex;
-      align-items: center;
+      display: flex;
+      align-items: flex-start;
       gap: 6px;
     }
 
     .cta-check {
       color: var(--accent);
       font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .mcp-card {
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .mcp-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mcp-copy h2 {
+      margin: 6px 0 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .mcp-copy p {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .mcp-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mcp-code {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      overflow-x: auto;
     }
 
     .use-cases-footer {
@@ -976,22 +1070,85 @@
       </div>
     </section>
 
-    <!-- Non-intrusive Pro CTA -->
-    <section id="pro-upgrade" class="cta-card" aria-label="MaskBack Pro Upgrade">
+    <!-- Non-intrusive Offline Editions CTA -->
+    <section id="pro-upgrade" class="cta-card" aria-label="MaskBack Offline Editions">
       <div class="cta-copy">
-        <h2>Get MaskBack Pro ($9 Early Bird &mdash; One-Time Payment, Own Offline File Forever)</h2>
-        <ul class="cta-features">
-          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Unlimited word count &amp; custom terms</li>
-          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Drag &amp; drop .CSV, .TXT, .MD file masking &amp; restoring</li>
-          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Saveable local client/company term presets</li>
-          <li><span class="cta-check" aria-hidden="true">&#10003;</span> Single standalone HTML file you own forever</li>
-        </ul>
+        <h2>Own MaskBack Offline Forever &mdash; One-Time Payment, Zero Subscriptions</h2>
+        <p>Air-gapped standalone packages with zero cloud uploads, zero DRM, and zero device telemetry.</p>
       </div>
-      <div>
-        <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          Get MaskBack Pro &mdash; $9
-        </a>
+      <div class="pricing-grid">
+        <div class="tier-card">
+          <div>
+            <div class="tier-header">
+              <span class="tier-name">MaskBack Pro</span>
+              <span class="tier-price">$9</span>
+            </div>
+            <ul class="cta-features">
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Unlimited word count &amp; custom terms</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Drag &amp; drop .CSV, .TXT, .MD batch masking &amp; restoring</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Saved local presets in a single offline HTML file</span></li>
+            </ul>
+          </div>
+          <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            Get MaskBack Pro &mdash; $9
+          </a>
+        </div>
+
+        <div class="tier-card">
+          <div>
+            <div class="tier-header">
+              <span class="tier-name">Professional Kit</span>
+              <span class="tier-price">$79</span>
+            </div>
+            <ul class="cta-features">
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Includes MaskBack Pro standalone offline app</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Editable Safe-AI Usage Policy Template &amp; Redaction SOP</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Zero-Upload Excel / Word / PDF Export SOP</span></li>
+            </ul>
+          </div>
+          <a href="https://payhip.com/b/lwHM1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            Get Professional Kit &mdash; $79
+          </a>
+        </div>
+
+        <div class="tier-card">
+          <div>
+            <div class="tier-header">
+              <span class="tier-name">Team License</span>
+              <span class="tier-price">$199</span>
+            </div>
+            <ul class="cta-features">
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Everything in Professional Kit (Pro app + Policy + SOPs)</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Internal deployment for up to 5 devices</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Honour-based licence &mdash; no activation server or DRM</span></li>
+            </ul>
+          </div>
+          <a href="https://payhip.com/b/XUwcE" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            Get Team License &mdash; $199
+          </a>
+        </div>
       </div>
+    </section>
+
+    <!-- Local MCP Server Section -->
+    <section id="mcp-server" class="card mcp-card" aria-label="MaskBack Local MCP Server">
+      <div class="mcp-copy">
+        <span class="edition-pill">Open Source &bull; MIT &bull; Local stdio</span>
+        <h2>Local MCP Server for Claude Desktop &amp; MCP Clients</h2>
+        <p>Run deterministic PII redaction (<code>mask_text</code>) and 1:1 token restoration (<code>restore_text</code>) directly inside your local MCP workflow. 100% offline local stdio execution, zero outbound network requests, and zero install scripts.</p>
+        <div class="mcp-links">
+          <a href="https://github.com/ringng/maskback-mcp" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">GitHub (ringng/maskback-mcp)</a>
+          <a href="https://www.npmjs.com/package/maskback-mcp" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">npm (maskback-mcp)</a>
+        </div>
+      </div>
+      <pre class="mcp-code"><code>{
+  "mcpServers": {
+    "maskback": {
+      "command": "npx",
+      "args": ["-y", "maskback-mcp@0.1.0"]
+    }
+  }
+}</code></pre>
     </section>
 
     <nav class="use-cases-footer" aria-label="Use Cases">

@@ -976,7 +976,7 @@
             <span class="step-num">1</span>
             <span>Mask Sensitive Data</span>
           </div>
-          <span id="wordCounter" class="word-counter">0 / 500 words</span>
+          <span id="wordCounter" class="word-counter">0 words</span>
         </div>
 
         <div>
@@ -985,11 +985,6 @@
             <button id="clearInputBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
           </div>
           <textarea id="rawInput" placeholder="Paste your contract, email, support ticket, or notes here..."></textarea>
-        </div>
-
-        <div id="wordLimitAlert" class="alert alert-danger" role="alert">
-          <span id="wordLimitMsg">Free version is limited to 500 words per mask. Trim text or upgrade to Pro for unlimited length.</span>
-          <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Upgrade ($9)</a>
         </div>
 
         <!-- Locked CSV/TXT button in Free -->
@@ -1005,7 +1000,7 @@
         </button>
 
         <div id="uploadUpgradeAlert" class="alert alert-warn" role="status">
-          <span>Drag-and-drop CSV, TXT, and Markdown file masking is included in MaskBack Pro ($9 one-time).</span>
+          <span>Drag-and-drop CSV, TXT, and Markdown file masking is included in MaskBack Pro ($29 one-time).</span>
           <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Get Pro</a>
         </div>
 
@@ -1103,17 +1098,16 @@
           <div>
             <div class="tier-header">
               <span class="tier-name">MaskBack Pro</span>
-              <span class="tier-price">$9</span>
+              <span class="tier-price">$29</span>
             </div>
-            <p class="tier-note">Early Bird pricing: $9 (regular $19) &mdash; limited time</p>
             <ul class="cta-features">
-              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Unlimited word count &amp; custom terms</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Unlimited custom terms &amp; saved local presets</span></li>
               <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Drag &amp; drop .CSV, .TXT, .MD batch masking &amp; restoring</span></li>
-              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Saved local presets in a single offline HTML file</span></li>
+              <li><span class="cta-check" aria-hidden="true">&#10003;</span><span>Standalone single-file offline HTML app</span></li>
             </ul>
           </div>
           <a href="https://payhip.com/b/NtmL0" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-            Get MaskBack Pro &mdash; $9
+            Get MaskBack Pro &mdash; $29
           </a>
         </div>
 
@@ -1193,7 +1187,6 @@
     (function () {
       "use strict";
 
-      const FREE_WORD_LIMIT = 500;
       const FREE_TERM_LIMIT = 3;
       const TOKEN_REGEX = /\[(?:EMAIL|PHONE|AMOUNT|DATE|ID|IP|TERM)_\d+\]/g;
 
@@ -1226,8 +1219,6 @@
         rawInput: document.getElementById("rawInput"),
         clearInputBtn: document.getElementById("clearInputBtn"),
         wordCounter: document.getElementById("wordCounter"),
-        wordLimitAlert: document.getElementById("wordLimitAlert"),
-        wordLimitMsg: document.getElementById("wordLimitMsg"),
         proUploadLockBtn: document.getElementById("proUploadLockBtn"),
         uploadUpgradeAlert: document.getElementById("uploadUpgradeAlert"),
         maskBtn: document.getElementById("maskBtn"),
@@ -1339,16 +1330,7 @@
       /* ---------- Word Counter ---------- */
       function updateWordCounter() {
         const words = countWords(el.rawInput.value);
-        el.wordCounter.textContent = words + " / " + FREE_WORD_LIMIT + " words";
-        el.wordCounter.classList.remove("warn", "over");
-        if (words > FREE_WORD_LIMIT) {
-          el.wordCounter.classList.add("over");
-          el.wordLimitMsg.textContent = "Free version is limited to " + FREE_WORD_LIMIT + " words per mask (currently " + words + " words). Trim your text or upgrade to Pro for unlimited length.";
-          el.wordLimitAlert.classList.add("visible");
-        } else {
-          if (words >= 430) el.wordCounter.classList.add("warn");
-          el.wordLimitAlert.classList.remove("visible");
-        }
+        el.wordCounter.textContent = words + (words === 1 ? " word" : " words");
         return words;
       }
 
@@ -1710,14 +1692,10 @@
       /* ---------- UI Actions ---------- */
       el.maskBtn.addEventListener("click", function () {
         const text = el.rawInput.value;
-        const words = updateWordCounter();
+        updateWordCounter();
         if (!text.trim()) {
           el.maskedOutput.value = "";
           el.maskStats.classList.remove("visible");
-          return;
-        }
-        if (words > FREE_WORD_LIMIT) {
-          el.wordLimitAlert.classList.add("visible");
           return;
         }
         const res = maskText(text);
@@ -1788,14 +1766,13 @@
       el.simulateReplyBtn.addEventListener("click", function () {
         let masked = el.maskedOutput.value;
         if (!masked.trim() && el.rawInput.value.trim()) {
-          if (updateWordCounter() <= FREE_WORD_LIMIT) {
-            const res = maskText(el.rawInput.value);
-            masked = res.masked;
-            el.maskedOutput.value = masked;
-            el.maskStats.textContent = res.count + (res.count === 1 ? " item masked" : " items masked");
-            el.maskStats.classList.add("visible");
-            renderVault();
-          }
+          updateWordCounter();
+          const res = maskText(el.rawInput.value);
+          masked = res.masked;
+          el.maskedOutput.value = masked;
+          el.maskStats.textContent = res.count + (res.count === 1 ? " item masked" : " items masked");
+          el.maskStats.classList.add("visible");
+          renderVault();
         }
         if (!masked.trim()) {
           el.restoreInput.value = "Please load the sample contract and click Mask Sensitive Data first.";

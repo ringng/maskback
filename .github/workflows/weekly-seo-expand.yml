@@ -1,0 +1,40 @@
+name: Weekly SEO Expand
+
+on:
+  schedule:
+    # Runs every Monday at 02:00 UTC (10:00 HKT)
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate next SEO use-case page
+        run: node scripts/generate-next-seo-page.mjs
+
+      - name: Run security and integrity tests
+        run: node tests/security-and-integrity.test.mjs
+
+      - name: Commit and push new page if generated
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(seo): publish next weekly use-case page"
+            git push
+          else
+            echo "No new SEO page generated; nothing to commit."
+          fi

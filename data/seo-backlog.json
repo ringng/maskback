@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "redact-nda-agreements-for-ai",
+    "title": "Redact Client NDA & Contracts for AI Review (100% Offline) — MaskBack",
+    "h1": "Redact Client NDAs & Contracts Before Pasting Into AI",
+    "painPoint": "Legal teams, consultants, and agencies want Claude or ChatGPT to summarize NDA clauses and spot liability risks—without leaking client names, signatory emails, deal values, or tax IDs. MaskBack replaces sensitive terms locally with deterministic tokens and restores exact contract language afterward.",
+    "syntheticBefore": "MUTUAL NDA — Acme Synthetic Corp & Northwind Demo Ltd.\nEffective Date: 2026-04-15\nSignatory: Jordan Taylor (jordan.taylor@example.org, +1 415 555 0148)\nLiability Cap: $250,000 USD | Tax Ref: EIN 12-3456789",
+    "syntheticAfter": "MUTUAL NDA — [TERM_1] & [TERM_2]\nEffective Date: [DATE_1]\nSignatory: Jordan Taylor ([EMAIL_1], [PHONE_1])\nLiability Cap: [AMOUNT_1] | Tax Ref: EIN [ID_1]",
+    "published": false
+  },
+  {
+    "slug": "anonymize-crm-customer-csv-for-ai",
+    "title": "Anonymize CRM Customer CSV Exports for ChatGPT (Offline) — MaskBack",
+    "h1": "Anonymize CRM Customer CSV Lists for AI Analysis Without Breaking Columns",
+    "painPoint": "RevOps and growth analysts need AI to segment churned accounts and draft outreach playbooks from CRM exports, but uploading customer emails, phone numbers, and contract values violates internal data policies. MaskBack scrubs each cell offline and keeps CSV headers intact.",
+    "syntheticBefore": "Account,Contact Email,Phone,ARR,Renewal Date\n\"Acme Synthetic\",\"billing@example.org\",\"+1 212 555 0199\",\"$48,000 USD\",2026-09-01\n\"Beacon Test LLC\",\"ops@example.net\",\"+44 20 7946 0958\",\"$19,500 USD\",2026-10-15",
+    "syntheticAfter": "Account,Contact Email,Phone,ARR,Renewal Date\n[TERM_1],[EMAIL_1],[PHONE_1],[AMOUNT_1],[DATE_1]\n[TERM_2],[EMAIL_2],[PHONE_2],[AMOUNT_2],[DATE_2]",
+    "published": false
+  },
+  {
+    "slug": "pseudonymize-healthcare-intake-notes-offline",
+    "title": "Pseudonymize Healthcare & Compliance Triage Notes Offline — MaskBack",
+    "h1": "Pseudonymize Sensitive Intake & Compliance Notes Locally Before AI Triage",
+    "painPoint": "Compliance analysts and clinic operations staff often need to structure messy intake notes or audit summaries with AI tools. MaskBack performs local, deterministic pseudonymization of IDs, dates, emails, and custom entity names in memory—while reminding teams that pseudonymization is not legal anonymization or HIPAA/GDPR compliance certification.",
+    "syntheticBefore": "Case Ref: CASE-90421 | Intake Date: 2026-05-12\nPatient Contact: pat.morgan@example.org | Tel: +1 312 555 0172\nProvider: Acme Synthetic Clinic | Copay: $120.00 USD",
+    "syntheticAfter": "Case Ref: [ID_1] | Intake Date: [DATE_1]\nPatient Contact: [EMAIL_1] | Tel: [PHONE_1]\nProvider: [TERM_1] | Copay: [AMOUNT_1]",
+    "published": false
+  },
+  {
+    "slug": "sanitize-production-logs-for-chatgpt",
+    "title": "Sanitize Developer Logs & Stack Traces for AI Debugging — MaskBack",
+    "h1": "Sanitize Application Logs & IP Addresses Before AI Debugging",
+    "painPoint": "Engineers debugging incidents with ChatGPT, Claude, or local MCP clients frequently copy-paste raw logs containing user emails, internal IPv4 addresses, API account IDs, and billing amounts. MaskBack deterministically masks every identifier locally so you can debug safely and map tokens back.",
+    "syntheticBefore": "[2026-06-18] WARN auth-service ip=192.0.2.88 user=dev.alex@example.org acct=ACCT-77412\n[2026-06-18] ERROR billing-worker charge=$1,240.00 USD failed for ip=198.51.100.14",
+    "syntheticAfter": "[[DATE_1]] WARN auth-service ip=[IP_1] user=[EMAIL_1] acct=[ID_1]\n[[DATE_1]] ERROR billing-worker charge=[AMOUNT_1] failed for ip=[IP_2]",
+    "published": false
+  },
+  {
+    "slug": "mask-financial-invoices-for-ai-review",
+    "title": "Mask Financial Invoices & Expense Sheets for AI Review — MaskBack",
+    "h1": "Mask Financial Invoices & Audit Tables Offline Before AI Summarization",
+    "painPoint": "Finance and accounting teams want AI to categorize vendor invoices and reconcile line items without exposing vendor bank contacts, tax IDs, or exact settlement amounts. MaskBack masks figures and identifiers locally and restores exact values into your final report.",
+    "syntheticBefore": "Vendor: Acme Synthetic Supplies | Invoice: INV-202607\nContact: ap@example.org | Date: 2026-07-03\nTotal Due: $18,750.00 USD | Tax ID: 98-7654321",
+    "syntheticAfter": "Vendor: [TERM_1] | Invoice: [ID_1]\nContact: [EMAIL_1] | Date: [DATE_1]\nTotal Due: [AMOUNT_1] | Tax ID: [ID_2]",
+    "published": false
+  },
+  {
+    "slug": "redact-hr-offer-letters-for-ai",
+    "title": "Redact HR Offer Letters & Candidate Notes for AI — MaskBack",
+    "h1": "Redact HR Offer Letters & Compensation Terms Before Using AI",
+    "painPoint": "People ops and recruiting teams use AI to polish offer letter phrasing and role descriptions, but cannot paste candidate emails, phone numbers, start dates, or salary packages into external prompts. MaskBack swaps sensitive details for reversible tokens in one offline pass.",
+    "syntheticBefore": "Candidate: Sam Rivera (sam.rivera@example.org, +1 650 555 0134)\nCompany: Acme Synthetic Labs | Start Date: 2026-08-01\nBase Salary: $135,000 USD | Employee Ref: EMP-30219",
+    "syntheticAfter": "Candidate: Sam Rivera ([EMAIL_1], [PHONE_1])\nCompany: [TERM_1] | Start Date: [DATE_1]\nBase Salary: [AMOUNT_1] | Employee Ref: [ID_1]",
+    "published": false
+  }
+]

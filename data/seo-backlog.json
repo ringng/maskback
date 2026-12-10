@@ -6,7 +6,8 @@
     "painPoint": "Legal teams, consultants, and agencies want Claude or ChatGPT to summarize NDA clauses and spot liability risks—without leaking client names, signatory emails, deal values, or tax IDs. MaskBack replaces sensitive terms locally with deterministic tokens and restores exact contract language afterward.",
     "syntheticBefore": "MUTUAL NDA — Acme Synthetic Corp & Northwind Demo Ltd.\nEffective Date: 2026-04-15\nSignatory: Jordan Taylor (jordan.taylor@example.org, +1 415 555 0148)\nLiability Cap: $250,000 USD | Tax Ref: EIN 12-3456789",
     "syntheticAfter": "MUTUAL NDA — [TERM_1] & [TERM_2]\nEffective Date: [DATE_1]\nSignatory: Jordan Taylor ([EMAIL_1], [PHONE_1])\nLiability Cap: [AMOUNT_1] | Tax Ref: EIN [ID_1]",
-    "published": false
+    "published": true,
+    "publishedDate": "2026-12-10"
   },
   {
     "slug": "anonymize-crm-customer-csv-for-ai",
